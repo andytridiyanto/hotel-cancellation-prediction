@@ -1,0 +1,290 @@
+{
+  "raw_audit": {
+    "n_rows_raw": 119390,
+    "n_cols_raw": 32,
+    "n_duplicates": 31994,
+    "missing_counts": {
+      "children": 4,
+      "country": 488,
+      "agent": 16340,
+      "company": 112593
+    },
+    "missing_pct": {
+      "children": 0.0,
+      "country": 0.41,
+      "agent": 13.69,
+      "company": 94.31
+    },
+    "zero_guest_rows": 180,
+    "negative_adr_rows": 1,
+    "extreme_adr_gt_1000_rows": 1,
+    "leakage_cols_detected": [
+      "reservation_status",
+      "reservation_status_date"
+    ],
+    "target_distribution": {
+      "0": 75166,
+      "1": 44224
+    },
+    "cancel_rate_pct": 37.04
+  },
+  "clean_stats": {
+    "rows_initial": 119390,
+    "duplicates_removed": 31994,
+    "zero_guest_removed": 166,
+    "invalid_adr_removed": 2,
+    "rows_clean": 87228
+  },
+  "split_sizes": {
+    "train": 69782,
+    "test": 17446
+  },
+  "cv_benchmark": [
+    {
+      "Model": "LightGBM",
+      "CV_ROC_AUC": 0.9034,
+      "CV_ROC_AUC_STD": 0.0037,
+      "CV_PR_AUC": 0.7841,
+      "CV_PR_AUC_STD": 0.0069,
+      "CV_F1": 0.7115,
+      "CV_Precision": 0.6227,
+      "CV_Recall": 0.8298,
+      "CV_Brier": 0.1257,
+      "Fit_Time_Sec": 16.58
+    },
+    {
+      "Model": "HistGradientBoosting",
+      "CV_ROC_AUC": 0.9012,
+      "CV_ROC_AUC_STD": 0.0034,
+      "CV_PR_AUC": 0.7786,
+      "CV_PR_AUC_STD": 0.0058,
+      "CV_F1": 0.7063,
+      "CV_Precision": 0.6136,
+      "CV_Recall": 0.8321,
+      "CV_Brier": 0.1284,
+      "Fit_Time_Sec": 45.46
+    },
+    {
+      "Model": "XGBoost",
+      "CV_ROC_AUC": 0.8988,
+      "CV_ROC_AUC_STD": 0.0038,
+      "CV_PR_AUC": 0.775,
+      "CV_PR_AUC_STD": 0.0063,
+      "CV_F1": 0.7032,
+      "CV_Precision": 0.6083,
+      "CV_Recall": 0.8334,
+      "CV_Brier": 0.1314,
+      "Fit_Time_Sec": 20.19
+    },
+    {
+      "Model": "Random Forest",
+      "CV_ROC_AUC": 0.8871,
+      "CV_ROC_AUC_STD": 0.005,
+      "CV_PR_AUC": 0.7508,
+      "CV_PR_AUC_STD": 0.0088,
+      "CV_F1": 0.6765,
+      "CV_Precision": 0.5619,
+      "CV_Recall": 0.8499,
+      "CV_Brier": 0.1398,
+      "Fit_Time_Sec": 46.43
+    },
+    {
+      "Model": "Decision Tree",
+      "CV_ROC_AUC": 0.8582,
+      "CV_ROC_AUC_STD": 0.0047,
+      "CV_PR_AUC": 0.6471,
+      "CV_PR_AUC_STD": 0.0087,
+      "CV_F1": 0.6345,
+      "CV_Precision": 0.4941,
+      "CV_Recall": 0.8865,
+      "CV_Brier": 0.1579,
+      "Fit_Time_Sec": 8.09
+    },
+    {
+      "Model": "Logistic Regression",
+      "CV_ROC_AUC": 0.844,
+      "CV_ROC_AUC_STD": 0.0052,
+      "CV_PR_AUC": 0.6768,
+      "CV_PR_AUC_STD": 0.0068,
+      "CV_F1": 0.6328,
+      "CV_Precision": 0.5261,
+      "CV_Recall": 0.7939,
+      "CV_Brier": 0.1648,
+      "Fit_Time_Sec": 51.77
+    }
+  ],
+  "selected_model": {
+    "name": "LightGBM",
+    "best_params": {
+      "subsample": 0.85,
+      "num_leaves": 95,
+      "n_estimators": 600,
+      "min_child_samples": 35,
+      "learning_rate": 0.04,
+      "colsample_bytree": 0.9
+    },
+    "best_cv_roc_auc": 0.9057
+  },
+  "test_metrics_threshold_050": {
+    "threshold": 0.5,
+    "roc_auc": 0.9113,
+    "pr_auc": 0.7975,
+    "brier_score": 0.106,
+    "accuracy": 0.8472,
+    "precision": 0.748,
+    "recall": 0.6712,
+    "f1": 0.7075,
+    "confusion_matrix": {
+      "tn": 11558,
+      "fp": 1086,
+      "fn": 1579,
+      "tp": 3223
+    }
+  },
+  "test_metrics_optimal_f1": {
+    "threshold": 0.4,
+    "roc_auc": 0.9113,
+    "pr_auc": 0.7975,
+    "brier_score": 0.106,
+    "accuracy": 0.8451,
+    "precision": 0.6996,
+    "recall": 0.7663,
+    "f1": 0.7315,
+    "confusion_matrix": {
+      "tn": 11064,
+      "fp": 1580,
+      "fn": 1122,
+      "tp": 3680
+    }
+  },
+  "test_metrics_optimal_cost": {
+    "threshold": 0.21,
+    "roc_auc": 0.9113,
+    "pr_auc": 0.7975,
+    "brier_score": 0.106,
+    "accuracy": 0.7852,
+    "precision": 0.5687,
+    "recall": 0.908,
+    "f1": 0.6994,
+    "confusion_matrix": {
+      "tn": 9338,
+      "fp": 3306,
+      "fn": 442,
+      "tp": 4360
+    }
+  },
+  "business_impact": {
+    "cost_fn_weight": 4.0,
+    "cost_fp_weight": 1.0,
+    "naive_no_action_cost": 19208.0,
+    "naive_flag_all_cost": 12644.0,
+    "ml_optimal_cost": 5074.0,
+    "cost_reduction_vs_no_action_pct": 73.58
+  },
+  "ablation_study": {
+    "scenario": "Pre-Allocation (Tanpa deposit_type & assigned_room_type)",
+    "model_name": "LightGBM",
+    "test_metrics_at_050": {
+      "threshold": 0.5,
+      "roc_auc": 0.892,
+      "pr_auc": 0.758,
+      "brier_score": 0.1171,
+      "accuracy": 0.8302,
+      "precision": 0.7298,
+      "recall": 0.6085,
+      "f1": 0.6636,
+      "confusion_matrix": {
+        "tn": 11562,
+        "fp": 1082,
+        "fn": 1880,
+        "tp": 2922
+      }
+    }
+  },
+  "top_features": [
+    {
+      "feature": "required_car_parking_spaces",
+      "importance": 0.85348
+    },
+    {
+      "feature": "country_PRT",
+      "importance": 0.8197
+    },
+    {
+      "feature": "lead_time",
+      "importance": 0.52195
+    },
+    {
+      "feature": "market_segment_Online TA",
+      "importance": 0.51848
+    },
+    {
+      "feature": "total_of_special_requests",
+      "importance": 0.42252
+    },
+    {
+      "feature": "is_room_reassigned",
+      "importance": 0.36256
+    },
+    {
+      "feature": "adr",
+      "importance": 0.34026
+    },
+    {
+      "feature": "market_segment_Offline TA/TO",
+      "importance": 0.2607
+    },
+    {
+      "feature": "booking_changes",
+      "importance": 0.19071
+    },
+    {
+      "feature": "arrival_date_week_number",
+      "importance": 0.17616
+    },
+    {
+      "feature": "customer_type_Transient",
+      "importance": 0.15028
+    },
+    {
+      "feature": "prior_cancel_ratio",
+      "importance": 0.12878
+    },
+    {
+      "feature": "previous_bookings_not_canceled",
+      "importance": 0.10748
+    },
+    {
+      "feature": "hotel_City Hotel",
+      "importance": 0.08515
+    },
+    {
+      "feature": "estimated_revenue",
+      "importance": 0.0815
+    }
+  ],
+  "sample_case_probs": {
+    "low_risk": 0.0,
+    "borderline": 0.8187,
+    "high_risk": 1.0
+  },
+  "local_serving_runtime": {
+    "estimator": "HistGradientBoostingClassifier (scikit-learn)",
+    "test_metrics_optimal_f1": {
+      "threshold": 0.41,
+      "roc_auc": 0.906,
+      "pr_auc": 0.7861,
+      "brier_score": 0.1092,
+      "accuracy": 0.8418,
+      "precision": 0.6976,
+      "recall": 0.7507,
+      "f1": 0.7232,
+      "confusion_matrix": {
+        "tn": 11081,
+        "fp": 1563,
+        "fn": 1197,
+        "tp": 3605
+      }
+    }
+  }
+}
