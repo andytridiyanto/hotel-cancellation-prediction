@@ -21,7 +21,7 @@
 **OkupansiAI** adalah sistem Machine Learning *end-to-end* untuk manajemen pendapatan dan mitigasi pembatalan reservasi kamar hotel (*hospitality revenue management*) yang dikembangkan mulai dari audit forensik data mentah, eliminasi *target leakage*, rekayasa fitur domain perhotelan, eksperimen 6 algoritma di Kaggle Cloud, hingga aplikasi prototipe berbasis web bergaya **Power BI** bagi staf *front-office* maupun manajer reservasi.
 
 Dalam operasional perhotelan modern yang didominasi agen perjalanan daring (*Online Travel Agencies / OTA*) dengan opsi pembatalan gratis, tingginya tingkat pembatalan mendadak menimbulkan dua risiko ekonomi yang tidak simetris:
-- **Kerugian Kamar Kosong Tak Terjual (*Room-Night Spoilage / False Negative*):** Gagal mendeteksi reservasi yang akhirnya batal menyebabkan inventaris kamar hangus mendekati tanggal *check-in* dan hilangnya pendapatan *Average Daily Rate (ADR)*. Dalam proyek ini dimodelkan rasio biaya asimetris $\text{FN} : \text{FP} = 4 : 1$.
+- **Kerugian Kamar Kosong Tak Terjual (*Room-Night Spoilage / False Negative*):** Gagal mendeteksi reservasi yang akhirnya batal menyebabkan inventaris kamar hangus mendekati tanggal *check-in* dan hilangnya pendapatan *Average Daily Rate (ADR)*. Dalam proyek ini dimodelkan rasio biaya asimetris **FN : FP = 4 : 1**.
 - **Biaya Friksi Retensi & Pengalaman Tamu (*False Positive*):** Intervensi berlebihan (konfirmasi berulang, permintaan deposit ketat, atau *overbooking* agresif) terhadap tamu yang sebenarnya berkomitmen menginap menimbulkan biaya operasional dan menurunkan kepuasan pelanggan.
 
 Melalui eliminasi ketat fitur bocor pasca-kejadian, **6 fitur rekayasa domain perhotelan**, **kalibrasi probabilitas isotonik**, **optimasi ambang keputusan berbasis biaya (*cost-sensitive thresholding*)**, dan **Explainable AI**, sistem ini mencapai **ROC-AUC uji 0,9113**, **PR-AUC 0,7975**, serta menurunkan ekspektasi biaya kerugian pembatalan hingga **73,58%** pada data uji *out-of-sample*.
@@ -55,12 +55,12 @@ Dataset mentah terdiri dari **119.390 baris** dan **32 atribut** (`75.166` mengi
 
 #### 3.2 Rekayasa Fitur Domain Perhotelan (Bebas *Data Leakage*)
 Enam fitur operasional direkayasa secara deterministik pada level baris reservasi:
-1. `total_nights` $= \text{stays\_in\_weekend\_nights} + \text{stays\_in\_week\_nights}$ — total durasi malam menginap.
-2. `total_guests` $= \text{adults} + \text{children} + \text{babies}$ — total okupansi tamu per kamar.
-3. `estimated_revenue` $= \text{adr} \times \text{total\_nights}$ — estimasi nilai pendapatan kotor reservasi.
-4. `prior_cancel_ratio` $= \text{previous\_cancellations} / \max(\text{previous\_cancellations} + \text{previous\_bookings\_not\_canceled}, 1)$ — rasio riwayat pembatalan tamu.
-5. `weekend_ratio` $= \text{stays\_in\_weekend\_nights} / \max(\text{total\_nights}, 1)$ — proporsi malam akhir pekan (*leisure* vs *business*).
-6. `is_room_reassigned` $= \mathbb{I}(\text{reserved\_room\_type} \neq \text{assigned\_room\_type})$ — indikator realokasi tipe kamar oleh operasional hotel.
+1. `total_nights = stays_in_weekend_nights + stays_in_week_nights` — total durasi malam menginap.
+2. `total_guests = adults + children + babies` — total okupansi tamu per kamar.
+3. `estimated_revenue = adr × total_nights` — estimasi nilai pendapatan kotor reservasi.
+4. `prior_cancel_ratio = previous_cancellations / max(previous_cancellations + previous_bookings_not_canceled, 1)` — rasio riwayat pembatalan tamu.
+5. `weekend_ratio = stays_in_weekend_nights / max(total_nights, 1)` — proporsi malam akhir pekan (*leisure* vs *business*).
+6. `is_room_reassigned = I(reserved_room_type != assigned_room_type)` — indikator biner realokasi tipe kamar oleh operasional hotel.
 
 #### 3.3 Pola Risiko Pembatalan pada Data Bersih
 - **Tipe Properti (`hotel`):** *City Hotel* (`61,07%` populasi) memiliki tingkat pembatalan lebih tinggi (**30,10%**) dibandingkan *Resort Hotel* (**23,48%**).
@@ -95,7 +95,7 @@ Seluruh eksperimen benchmark 6 algoritma, *hyperparameter tuning* (`RandomizedSe
 | `subsample` | `0.85` | Pencuplikan stokastik baris per iterasi |
 | `colsample_bytree` | `0.90` | Pencuplikan stokastik fitur per pohon |
 
-#### 4.3 Evaluasi Akhir Data Uji (*Hold-Out Set*, $N = 17.446$)
+#### 4.3 Evaluasi Akhir Data Uji (*Hold-Out Set*, N = 17.446)
 
 | Skenario Operasi | Threshold | ROC-AUC | PR-AUC | Brier | Akurasi | Precision | Recall | F1-Score | Confusion Matrix (`TN / FP / FN / TP`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -105,7 +105,7 @@ Seluruh eksperimen benchmark 6 algoritma, *hyperparameter tuning* (`RandomizedSe
 | Local Serving (`HistGB`) | `0,41` | `0,9060` | `0,7861` | `0,1092` | `84,18%` | `69,76%` | `75,07%` | `72,32%` | `11.081 / 1.563 / 1.197 / 3.605` |
 
 #### 4.4 Dampak Ekonomi, *Error Analysis*, & *Pre-Allocation Ablation*
-- **Penghematan Biaya Kerugian (`-73,58%`):** Kebijakan pasif (*no action*) menanggung kerugian `19.208` unit ($4 \times 4.802$ pembatalan tak terantisipasi), sedangkan mengintervensi seluruh pesanan (*flag all*) membebani `12.644` unit. Penetapan ambang optimal biaya $\tau = 0,21$ menangkap **90,80%** pembatalan aktual (`4.360` dari `4.802`) dan menekan total biaya menjadi **`5.074` unit** ($4(442) + 1(3.306)$).
+- **Penghematan Biaya Kerugian (`-73,58%`):** Kebijakan pasif (*no action*) menanggung kerugian `19.208` unit (`4 × 4.802` pembatalan tak terantisipasi), sedangkan mengintervensi seluruh pesanan (*flag all*) membebani `12.644` unit. Penetapan ambang optimal biaya `τ = 0,21` menangkap **90,80%** pembatalan aktual (`4.360` dari `4.802`) dan menekan total biaya menjadi **`5.074` unit** (`4 × 442 + 1 × 3.306`).
 - **Studi Ablasi (*Pre-Allocation* tanpa `deposit_type` & `assigned_room_type`):** Model murni berbasis profil awal pesanan tetap meraih **ROC-AUC uji `0,8920`**, **PR-AUC `0,7580`**, dan **Akurasi `83,02%`** (`TN=11.562, FP=1.082, FN=1.880, TP=2.922`), memastikan model tidak sekadar bergantung pada kebijakan deposit atau penempatan kamar internal.
 
 ---
@@ -239,13 +239,13 @@ python -m src.build_report
 **OkupansiAI** is an end-to-end Machine Learning decision-support system for **Hospitality Revenue Management**—spanning forensic raw-data auditing, strict post-outcome leakage elimination, domain feature engineering, 6-model 5-fold stratified benchmarking, isotonic probability calibration, cost-sensitive decision thresholding, SHAP explainability, and a **Power BI-styled Streamlit** dashboard tailored for layperson hotel staff.
 
 In modern OTA-driven hospitality operations, unexpected booking cancellations create asymmetric financial risks:
-- **Unsold Room-Night Spoilage (*False Negative*):** Failing to anticipate a cancellation leaves perishable room inventory empty near check-in (modeled at a conservative cost ratio of $\text{FN}:\text{FP} = 4:1$).
+- **Unsold Room-Night Spoilage (*False Negative*):** Failing to anticipate a cancellation leaves perishable room inventory empty near check-in (modeled at a conservative cost ratio of **FN : FP = 4 : 1**).
 - **Retention Friction & Guest Overhead (*False Positive*):** Over-intervening on committed guests incurs unnecessary staff effort and guest friction.
 
 ---
 
 ### 2. Leakage Elimination, Feature Engineering, & Hospitality Risk Signals
-- **Forensic Audit (`119,390` $\rightarrow$ `87,228` clean rows):** Permanently dropped post-event target leakage columns (`reservation_status`, `reservation_status_date`), converted sparse IDs (`agent` `13.69%` missing, `company` `94.31%` missing) into binary channel indicators (`has_agent`, `has_company`), dropped non-generalizing `arrival_date_year`, deduplicated `31,994` identical records prior to splitting, and removed `166` zero-guest anomalies plus `2` invalid ADR records.
+- **Forensic Audit (`119,390` → `87,228` clean rows):** Permanently dropped post-event target leakage columns (`reservation_status`, `reservation_status_date`), converted sparse IDs (`agent` `13.69%` missing, `company` `94.31%` missing) into binary channel indicators (`has_agent`, `has_company`), dropped non-generalizing `arrival_date_year`, deduplicated `31,994` identical records prior to splitting, and removed `166` zero-guest anomalies plus `2` invalid ADR records.
 - **Stratified Split (`80:20`):** `69,782` training / `17,446` hold-out test bookings preserving `27.52%` cancellation prevalence.
 - **Six Engineered Domain Features:** `total_nights`, `total_guests`, `estimated_revenue`, `prior_cancel_ratio`, `weekend_ratio`, and `is_room_reassigned`.
 - **Observed Domain Patterns:** *City Hotel* bookings cancel at `30.10%` vs *Resort Hotel* at `23.48%`; *Online TA* bookings cancel at `35.38%` vs *Direct* (`14.75%`) and *Corporate* (`12.12%`); canceled bookings exhibit more than double the median `lead_time` (`80` vs `38` days).
@@ -271,7 +271,7 @@ In modern OTA-driven hospitality operations, unexpected booking cancellations cr
 
 ### 4. Prototype Features, Reproducibility, & Testing
 
-- **OkupansiAI Dashboard (`app/streamlit_app.py`):** Enterprise Power BI-inspired interface (zero emojis) offering automatic **IDR $\leftrightarrow$ EUR** currency scaling, single-reservation risk scoring with local feature attributions, an interactive **What-If** retention policy simulator, and batch CSV arrival-list portfolio analytics.
+- **OkupansiAI Dashboard (`app/streamlit_app.py`):** Enterprise Power BI-inspired interface (zero emojis) offering automatic **IDR ↔ EUR** currency scaling, single-reservation risk scoring with local feature attributions, an interactive **What-If** retention policy simulator, and batch CSV arrival-list portfolio analytics.
 - **Quick Start & Verification:**
   ```bash
   git clone https://github.com/andytridiyanto/hotel-cancellation-prediction.git
